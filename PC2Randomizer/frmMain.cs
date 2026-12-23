@@ -35,6 +35,10 @@ namespace PC2Randomizer
 
         CityRandomizer cityRNG;
 
+        //Live code-cave hook that randomizes the city population distribution (VOLK).
+        //In-memory only; reverted on close (see FormClosing in Form1_Load).
+        VolkHook volkHook;
+
         public frmMain()
         {
             InitializeComponent();
@@ -47,6 +51,8 @@ namespace PC2Randomizer
             fillComboBoxes();
             createPlayerObjects();
             CityRandomizer cityRandomizer = new CityRandomizer(mrmy,rng);
+            //Make sure the distribution hook is removed (original game code restored) when we close
+            this.FormClosing += (s, args) => { try { volkHook?.Uninstall(); } catch { } };
         }
 
         private void memberOldVals()    //Member?
@@ -116,6 +122,8 @@ namespace PC2Randomizer
             if (PID > 0)
             {
                 mrmy.OpenProcess(PID);
+                //The population-distribution hook is installed on demand in
+                //randomizeDistribution(), honoring the chkDistribution toggle.
                 btnConnect.Enabled = false;
                 tmrFreegame.Start();
             }
@@ -221,6 +229,7 @@ namespace PC2Randomizer
             randomizeBuildingsAndMission();
             randomizeStartHQ();
             randomizePopulation();
+            randomizeDistribution();
             randomizeCity();
             randomizeTimeLimit();
             randomizeDifficulty();
@@ -893,15 +902,42 @@ namespace PC2Randomizer
                 return;
             }
             randomizeCityStats();
-            //randomizeVolk(); //TODO: Rename me
+            //Population distribution is randomized at the freegame menu (randomizeDistribution)
+            //and applied live by the VolkHook code cave during city generation.
             lblInfo.Text = "Game started. Good Luck have fun!";
             tmrIngame.Stop();
         }
 
-        private void randomizeVolk()
+        //Randomizes the city's population distribution (the 8 VOLK groups:
+        //Kids, Teens, Students, Workers, Clerks, Rich, Seniors, Tourists).
+        //Done via the VolkHook code cave: we write 8 random shares (summing to
+        //100) into the cave's scratch region here, at the freegame menu; the
+        //cave applies them while the city is generated. The old approach (a
+        //plain memory write to the city struct) never worked because the panel
+        //is a live census of residents already spawned from the parsed config.
+        private void randomizeDistribution()
         {
-            string addressToWrite = getAddressFromPointer(AddressUtil.CITY_STATS, AddressUtil.VOLK_OFFSETS);
-            mrmy.WriteMemory(addressToWrite, "int", "93");
+            try
+            {
+                if (chkDistribution.Checked)
+                {
+                    //Install the code cave on demand and write fresh random shares.
+                    if (volkHook == null) volkHook = new VolkHook(PID);
+                    if (!volkHook.Installed) volkHook.Install();
+                    int[] dist = VolkHook.RandomDistribution(rng);
+                    volkHook.SetDistribution(dist);
+                    Console.WriteLine("Distribution: " + string.Join(",", dist));
+                }
+                else
+                {
+                    //Keep the city's original distribution: remove our override.
+                    if (volkHook != null && volkHook.Installed) volkHook.Uninstall();
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Distribution randomize failed: " + ex.Message);
+            }
         }
 
         //Having a stat over a certain amount (7, I think) crashes the game
@@ -951,6 +987,8 @@ namespace PC2Randomizer
 
         private int safeControl(StreamWriter sw, Control currControl, int i)
         {
+            //Not part of the saved settings format (keeps the field indices stable).
+            if (currControl.Name == "chkDistribution") return i;
             if (currControl is ComboBox)
             {
                 ComboBox foundBox = (ComboBox)currControl;
@@ -1027,6 +1065,8 @@ namespace PC2Randomizer
 
         private int fillControl(Control currControl, int i)
         {
+            //Not part of the saved settings format (keeps the field indices stable).
+            if (currControl.Name == "chkDistribution") return i;
             if (currControl is ComboBox)
             {
                 ComboBox foundBox = (ComboBox)currControl;

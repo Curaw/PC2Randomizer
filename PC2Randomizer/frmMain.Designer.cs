@@ -132,6 +132,7 @@
             this.chkDifficulty = new System.Windows.Forms.CheckBox();
             this.chkTimelimit = new System.Windows.Forms.CheckBox();
             this.chkPopulation = new System.Windows.Forms.CheckBox();
+            this.chkDistribution = new System.Windows.Forms.CheckBox();
             this.cmbGoal1 = new System.Windows.Forms.ComboBox();
             this.nmrcEinkaeuferSelf = new System.Windows.Forms.NumericUpDown();
             this.nmrcGangsterSelf = new System.Windows.Forms.NumericUpDown();
@@ -1554,9 +1555,24 @@
             this.chkPopulation.Size = new System.Drawing.Size(15, 14);
             this.chkPopulation.TabIndex = 2;
             this.chkPopulation.UseVisualStyleBackColor = true;
-            // 
+            //
+            // chkDistribution
+            //
+            this.chkDistribution.AutoSize = true;
+            this.chkDistribution.Checked = true;
+            this.chkDistribution.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkDistribution.Location = new System.Drawing.Point(12, 150);
+            this.chkDistribution.Name = "chkDistribution";
+            this.chkDistribution.Size = new System.Drawing.Size(197, 17);
+            this.chkDistribution.TabIndex = 50;
+            this.chkDistribution.Text = "Randomize population distribution";
+            this.tltpMain.SetToolTip(this.chkDistribution, "Checked: randomize the 8 population groups (Kids, Teens, Students, Workers, Clerks" +
+        ", Rich, Seniors, Tourists) each new game.\r\nUnchecked: keep each city\'s original d" +
+        "istribution.");
+            this.chkDistribution.UseVisualStyleBackColor = true;
+            //
             // cmbGoal1
-            // 
+            //
             this.cmbGoal1.Cursor = System.Windows.Forms.Cursors.Default;
             this.cmbGoal1.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbGoal1.FormattingEnabled = true;
@@ -3054,6 +3070,7 @@
             this.tbp.Controls.Add(this.nmrcPopulation);
             this.tbp.Controls.Add(this.lblPopulation);
             this.tbp.Controls.Add(this.chkPopulation);
+            this.tbp.Controls.Add(this.chkDistribution);
             this.tbp.Controls.Add(this.cmbCity);
             this.tbp.Controls.Add(this.lblCity);
             this.tbp.Location = new System.Drawing.Point(4, 22);
@@ -3606,6 +3623,7 @@
         private System.Windows.Forms.CheckBox chkDifficulty;
         private System.Windows.Forms.CheckBox chkTimelimit;
         private System.Windows.Forms.CheckBox chkPopulation;
+        private System.Windows.Forms.CheckBox chkDistribution;
         private System.Windows.Forms.ComboBox cmbGoal1;
         private System.Windows.Forms.NumericUpDown nmrcEinkaeuferSelf;
         private System.Windows.Forms.Label lblEinkaeuferSelf;

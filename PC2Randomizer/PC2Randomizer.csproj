@@ -74,6 +74,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AddressUtil.cs" />
+    <Compile Include="VolkHook.cs" />
     <Compile Include="CityRandomizer.cs" />
     <Compile Include="frmMain.cs">
       <SubType>Form</SubType>
