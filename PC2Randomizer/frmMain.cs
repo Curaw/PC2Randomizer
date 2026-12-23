@@ -1,5 +1,7 @@
 ﻿using System;
 using System.IO;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Windows.Forms;
@@ -11,8 +13,6 @@ namespace PC2Randomizer
     {
         //TODO: Disconnect button
         //TODO: Setting for having atleast 1 enemy in the game
-        const string emptySettingsString = "0;0;0;0;False;0;10;False;False;0;0;10;False;False;0;False;0,10;False;False;False;False;0,10;False;0,10;0,10;0,10;0,10;100;False;0;0;False;False;False;0;0;False;False;False;0;0;0;100;False;False;0;0;False;0;0;False;False;0;0;False;False;0;0;100;False;0;0;False;0;False;0;False;0;0;False;False;False;100;False;0;0;0;0;False;0;False;0;False;False;False;0;0;False;100;False;0;0;0;0;False;0;False;False;0;False;False;False;0;0;100;False;0;0;0;0;False;False;0;False;False;False;False;0;0;0;100;False;0;0;";
-
 
         bool forceNoMissions = false;   //TODO: is this needed?
         int creditProgress = 0;
@@ -24,7 +24,6 @@ namespace PC2Randomizer
         int buildingsAndMissions = 0;
         int maxHQ = 0;
         int enemyAmount = 0;
-        string[] settings = new string[125];
 
         PlayerRandomizer playerRNG;
         PlayerRandomizer Enemy1RNG;
@@ -962,186 +961,133 @@ namespace PC2Randomizer
             return true;
         }
 
-        private void safeSettings(StreamWriter sw)
+        // --- Settings serialization -------------------------------------------------
+        // Settings are stored as order-independent "Name=Value" lines keyed by each
+        // control's Name, so adding, removing or reordering controls no longer breaks
+        // existing files. On load, unknown keys are ignored and controls without a key
+        // keep their current value.
+        private const string SettingsHeader = "# PC2Randomizer settings v2";
+
+        //Every control whose state we persist, in a stable walk order.
+        private IEnumerable<Control> SettingControls()
         {
-            int i = 0;
             foreach (TabPage page in tabControl.TabPages)
             {
                 foreach (Control currControl in page.Controls)
                 {
                     if (currControl is GroupBox)
                     {
-                        foreach (Control nestedControl in currControl.Controls)
-                        {
-                            i = safeControl(sw, nestedControl, i);
-                        }
+                        foreach (Control nested in currControl.Controls)
+                            if (IsSettingControl(nested)) yield return nested;
                     }
-                    else
+                    else if (IsSettingControl(currControl))
                     {
-                        i = safeControl(sw, currControl, i);
+                        yield return currControl;
                     }
                 }
             }
-            sw.Close();
         }
 
-        private int safeControl(StreamWriter sw, Control currControl, int i)
+        private static bool IsSettingControl(Control c)
         {
-            //Not part of the saved settings format (keeps the field indices stable).
-            if (currControl.Name == "chkDistribution") return i;
-            if (currControl is ComboBox)
+            return c is ComboBox || c is NumericUpDown || c is CheckBox;
+        }
+
+        private static string GetControlValue(Control c)
+        {
+            if (c is ComboBox cb) return cb.SelectedIndex.ToString(CultureInfo.InvariantCulture);
+            if (c is NumericUpDown n) return n.Value.ToString(CultureInfo.InvariantCulture);
+            if (c is CheckBox ch) return ch.Checked ? "True" : "False";
+            return "";
+        }
+
+        private static void SetControlValue(Control c, string value)
+        {
+            if (c is ComboBox cb)
             {
-                ComboBox foundBox = (ComboBox)currControl;
-                sw.Write(foundBox.SelectedIndex + ";");
-                //sw.Write(foundBox.SelectedIndex + ";");
-                settings[i] = foundBox.SelectedIndex.ToString();
-                i++;
+                if (int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int idx)
+                    && idx >= -1 && idx < cb.Items.Count)
+                    cb.SelectedIndex = idx;
             }
-            else if (currControl is NumericUpDown)
+            else if (c is NumericUpDown n)
             {
-                NumericUpDown foundNmrc = (NumericUpDown)currControl;
-                sw.Write(foundNmrc.Value + ";");
-                //sw.Write(foundNmrc.Value + ";");
-                settings[i] = foundNmrc.Value.ToString();
-                i++;
+                if (TryParseDecimal(value, out decimal d))
+                    n.Value = d < n.Minimum ? n.Minimum : (d > n.Maximum ? n.Maximum : d);
             }
-            else if (currControl is CheckBox)
+            else if (c is CheckBox ch)
             {
-                CheckBox foundChkBox = (CheckBox)currControl;
-                sw.Write(foundChkBox.Checked + ";");
-                //sw.Write(foundChkBox.Checked + ";");
-                settings[i] = foundChkBox.Checked.ToString();
-                i++;
+                if (bool.TryParse(value, out bool b)) ch.Checked = b;
             }
-            return i;
+        }
+
+        //Accept the invariant format we write, falling back to the current culture so a
+        //hand-edited value with a local decimal separator still loads.
+        private static bool TryParseDecimal(string s, out decimal d)
+        {
+            return decimal.TryParse(s, NumberStyles.Number, CultureInfo.InvariantCulture, out d)
+                || decimal.TryParse(s, NumberStyles.Number, CultureInfo.CurrentCulture, out d);
+        }
+
+        private void saveSettingsToFile(string path)
+        {
+            using (StreamWriter sw = new StreamWriter(path, false))
+            {
+                sw.WriteLine(SettingsHeader);
+                foreach (Control c in SettingControls())
+                    sw.WriteLine(c.Name + "=" + GetControlValue(c));
+            }
         }
 
         private void btnSave_Click(object sender, EventArgs e)
         {
             saveFileDialog.InitialDirectory = AppDomain.CurrentDomain.BaseDirectory;
-            DialogResult saveresult = saveFileDialog.ShowDialog();
-            if (saveresult == DialogResult.OK)
+            if (saveFileDialog.ShowDialog() == DialogResult.OK)
             {
-                clearSettingsArray();
-                string path = saveFileDialog.FileName;
-                StreamWriter sw = new StreamWriter(path, false);
                 try
                 {
-                    safeSettings(sw);
-                    MessageBox.Show("Settings saved to:\n" + path,"Sucess!",MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    sw.Close();
+                    saveSettingsToFile(saveFileDialog.FileName);
+                    MessageBox.Show("Settings saved to:\n" + saveFileDialog.FileName, "Success!", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (Exception error)
                 {
-                    MessageBox.Show("Error saving Settings: " + error.Message,"Save Settings",MessageBoxButtons.OK,MessageBoxIcon.Error);
-                    sw.Close();
+                    MessageBox.Show("Error saving Settings: " + error.Message, "Save Settings", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
 
-        private void loadSettings(StreamReader sr)
+        private void loadSettingsFromFile(string path)
         {
-            string wholeLine = sr.ReadLine();
-            settings = wholeLine.Split(';');
-            int i = 0;
+            string[] lines = File.ReadAllLines(path);
+            Dictionary<string, string> map = new Dictionary<string, string>();
+            foreach (string raw in lines)
+            {
+                string line = raw.Trim();
+                if (line.Length == 0 || line.StartsWith("#")) continue;
+                int eq = line.IndexOf('=');
+                if (eq > 0) map[line.Substring(0, eq)] = line.Substring(eq + 1);
+            }
 
-            foreach (TabPage page in tabControl.TabPages)
-            {
-                foreach (Control currControl in page.Controls)
-                {
-                    if (currControl is GroupBox)
-                    {
-                        foreach (Control nestedControl in currControl.Controls)
-                        {
-                            i = fillControl(nestedControl, i);
-                        }
-                    } else
-                    {
-                        i = fillControl(currControl, i);
-                    }
-                }
-            }
-        }
-
-        private int fillControl(Control currControl, int i)
-        {
-            //Not part of the saved settings format (keeps the field indices stable).
-            if (currControl.Name == "chkDistribution") return i;
-            if (currControl is ComboBox)
-            {
-                ComboBox foundBox = (ComboBox)currControl;
-                foundBox.SelectedIndex = Convert.ToInt32(settings[i]);
-                i = i + 1;
-            }
-            else if (currControl is NumericUpDown)
-            {
-                NumericUpDown foundNmrc = (NumericUpDown)currControl;
-                foundNmrc.Value = Convert.ToDecimal(settings[i]);
-                i = i + 1;
-            }
-            else if (currControl is CheckBox)
-            {
-                CheckBox foundChkBox = (CheckBox)currControl;
-                foundChkBox.Checked = Convert.ToBoolean(settings[i]);
-                i = i + 1;
-            }
-            return i;
+            //Apply by control Name; ignore unknown keys and leave controls without a
+            //key at their current value.
+            foreach (Control c in SettingControls())
+                if (map.TryGetValue(c.Name, out string value))
+                    SetControlValue(c, value);
         }
 
         private void btnLoad_Click(object sender, EventArgs e)
         {
             openFileDialog.InitialDirectory = AppDomain.CurrentDomain.BaseDirectory;
-            DialogResult openresult = openFileDialog.ShowDialog();
-            if (openresult == DialogResult.OK)
+            if (openFileDialog.ShowDialog() == DialogResult.OK)
             {
-                clearSettingsArray();
-                string path = openFileDialog.FileName;
-                StreamReader sr = new StreamReader(path);
                 try
                 {
-                    loadSettings(sr);
-                    sr.Close();
-                    MessageBox.Show("Settings loaded!\n", "Sucess!", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    loadSettingsFromFile(openFileDialog.FileName);
+                    MessageBox.Show("Settings loaded!", "Success!", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (Exception error)
                 {
-                    sr.Close();
-                    emptyAllSettings();
                     MessageBox.Show("Error loading Settings: " + error.Message, "Load Settings", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
-            }
-        }
-
-        private void emptyAllSettings()
-        {
-            clearSettingsArray();
-            int i = 0;
-
-            foreach (TabPage page in tabControl.TabPages)
-            {
-                foreach (Control currControl in page.Controls)
-                {
-                    if (currControl is GroupBox)
-                    {
-                        foreach (Control nestedControl in currControl.Controls)
-                        {
-                            i = fillControl(nestedControl, i);
-                        }
-                    }
-                    else
-                    {
-                        i = fillControl(currControl, i);
-                    }
-                }
-            }
-        }
-
-        private void clearSettingsArray()
-        {
-            string[] emptySettings = emptySettingsString.Split(';');
-            for (int i = 0; i < emptySettings.Length; i++)
-            {
-                settings[i] = emptySettings[i];
             }
         }
 
