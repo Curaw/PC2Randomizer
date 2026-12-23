@@ -187,20 +187,26 @@ namespace PC2Randomizer
         private static IntPtr PtrAdd(IntPtr p, long off) => new IntPtr(p.ToInt64() + off);
         #endregion
 
-        /// <summary>8 random shares summing to 100 (largest-remainder), for the 8 population groups.</summary>
+        /// <summary>8 random shares summing to 100 (largest-remainder), for the 8 population
+        /// groups. Every group is guaranteed at least 1 (never 0): we reserve 1 per group and
+        /// randomly distribute the remaining 100-N by weight.</summary>
         public static int[] RandomDistribution(Random rng)
         {
             const int N = 8;
+            const int Total = 100;
+            const int MinPerGroup = 1;            // keep every group non-empty
+
             double[] w = new double[N];
             double sum = 0;
             for (int i = 0; i < N; i++) { w[i] = rng.NextDouble() + 0.05; sum += w[i]; }
 
+            int remaining = Total - N * MinPerGroup;   // shares to hand out by weight
             int[] res = new int[N];
             double[] frac = new double[N];
             int acc = 0;
             for (int i = 0; i < N; i++)
             {
-                double exact = w[i] / sum * 100.0;
+                double exact = w[i] / sum * remaining;
                 res[i] = (int)Math.Floor(exact);
                 frac[i] = exact - res[i];
                 acc += res[i];
@@ -208,7 +214,9 @@ namespace PC2Randomizer
             var idx = new List<int>();
             for (int i = 0; i < N; i++) idx.Add(i);
             idx.Sort((a, b) => frac[b].CompareTo(frac[a]));
-            for (int k = 0; k < 100 - acc; k++) res[idx[k % N]]++;
+            for (int k = 0; k < remaining - acc; k++) res[idx[k % N]]++;
+
+            for (int i = 0; i < N; i++) res[i] += MinPerGroup;   // add back the reserved minimum
             return res;
         }
     }

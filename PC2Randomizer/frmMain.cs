@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -34,9 +35,20 @@ namespace PC2Randomizer
 
         CityRandomizer cityRNG;
 
-        //Live code-cave hook that randomizes the city population distribution (VOLK).
+        //Live code-cave hook that controls the city population distribution (VOLK).
         //In-memory only; reverted on close (see FormClosing in Form1_Load).
         VolkHook volkHook;
+
+        //Population-distribution controls live on the "Population" tab (in the designer:
+        //cmbDistMode 0=Off/1=Random/2=Custom, trkDist0..7 sliders, lblDistVal0..7 value
+        //readouts, lblDistTotal). Group order matches VolkHook: Kids, Teens, Students,
+        //Workers, Clerks, Rich, Seniors, Tourists. These arrays are filled from the
+        //designer controls in Form1_Load. The slider values are capped so their sum
+        //never exceeds 100.
+        private const int DistMaxTotal = 100;
+        private TrackBar[] distTrk;
+        private Label[] distVal;
+        private bool suppressDistEvents;   //guards the sum-cap clamp from re-entering
 
         public frmMain()
         {
@@ -46,8 +58,43 @@ namespace PC2Randomizer
         //After starting the application
         private void Form1_Load(object sender, EventArgs e)
         {
+            //Window is resizable (FormBorderStyle.Sizable). Keep a minimum size that fits
+            //the designed layout, the full tab strip (so the tabs never shrink to the
+            //little left/right scroll arrows), and the Population tab's sliders. Measured
+            //from the controls so it stays correct if tabs/sliders change.
+            int tabStrip = 0;
+            foreach (TabPage tp in tabControl.TabPages)
+                tabStrip += TextRenderer.MeasureText(tp.Text, tabControl.Font).Width + 16;
+            int neededClientW = tabControl.Left + tabStrip + 16;      // left margin + strip + right gap
+            int minClientW = Math.Max(this.ClientSize.Width, neededClientW);
+
+            //Tallest content of the Population tab must fit inside the tab's display area.
+            int popBottom = 0;
+            foreach (Control c in tbpPopulation.Controls)
+                if (c.Bottom > popBottom) popBottom = c.Bottom;
+            int tabChromeV = tabControl.Height - tabControl.DisplayRectangle.Height; // header + borders
+            if (tabChromeV < 4) tabChromeV = 26;                      // fallback if not laid out yet
+            int belowTabs = this.ClientSize.Height - (tabControl.Top + tabControl.Height); // margin under tabs
+            int neededClientH = tabControl.Top + popBottom + 8 + tabChromeV + belowTabs;
+            int minClientH = Math.Max(this.ClientSize.Height, neededClientH);
+
+            int frameW = this.Width - this.ClientSize.Width;          // window border width
+            int frameH = this.Height - this.ClientSize.Height;        // title bar + borders
+            this.MinimumSize = new Size(minClientW + frameW, minClientH + frameH);
+            if (this.Width < this.MinimumSize.Width) this.Width = this.MinimumSize.Width;
+            if (this.Height < this.MinimumSize.Height) this.Height = this.MinimumSize.Height;
+
             memberOldVals();
             fillComboBoxes();
+            //Wire up the designer-built Population tab. fillComboBoxes() reset every
+            //combo to index 0, so restore the distribution mode default (Random) here.
+            distTrk = new TrackBar[] { trkDist0, trkDist1, trkDist2, trkDist3,
+                                       trkDist4, trkDist5, trkDist6, trkDist7 };
+            distVal = new Label[] { lblDistVal0, lblDistVal1, lblDistVal2, lblDistVal3,
+                                    lblDistVal4, lblDistVal5, lblDistVal6, lblDistVal7 };
+            cmbDistMode.SelectedIndex = 1;
+            updateDistValueLabels();
+            updateDistEnabled();
             createPlayerObjects();
             CityRandomizer cityRandomizer = new CityRandomizer(mrmy,rng);
             //Make sure the distribution hook is removed (original game code restored) when we close
@@ -122,7 +169,7 @@ namespace PC2Randomizer
             {
                 mrmy.OpenProcess(PID);
                 //The population-distribution hook is installed on demand in
-                //randomizeDistribution(), honoring the chkDistribution toggle.
+                //randomizeDistribution(), honoring the Distribution tab's mode.
                 btnConnect.Enabled = false;
                 tmrFreegame.Start();
             }
@@ -546,7 +593,7 @@ namespace PC2Randomizer
         {
             if(chkPopulation.Checked)
             {
-                mrmy.WriteMemory(AddressUtil.POPULATION, "int", nmrcPopulation.ToString());
+                mrmy.WriteMemory(AddressUtil.POPULATION, "int", nmrcPopulation.Value.ToString());
             } else
             {
                 int n = rng.Next(100, 501);
@@ -907,36 +954,106 @@ namespace PC2Randomizer
             tmrIngame.Stop();
         }
 
-        //Randomizes the city's population distribution (the 8 VOLK groups:
-        //Kids, Teens, Students, Workers, Clerks, Rich, Seniors, Tourists).
-        //Done via the VolkHook code cave: we write 8 random shares (summing to
-        //100) into the cave's scratch region here, at the freegame menu; the
-        //cave applies them while the city is generated. The old approach (a
-        //plain memory write to the city struct) never worked because the panel
-        //is a live census of residents already spawned from the parsed config.
+        //Applies the chosen city population distribution (the 8 VOLK groups:
+        //Kids, Teens, Students, Workers, Clerks, Rich, Seniors, Tourists) per the
+        //Distribution tab's mode: Off (keep original), Random, or Custom.
+        //Done via the VolkHook code cave: we write 8 weights into the cave's scratch
+        //region here, at the freegame menu; the cave applies them while the city is
+        //generated. The old approach (a plain memory write to the city struct) never
+        //worked because the panel is a live census of residents already spawned.
         private void randomizeDistribution()
         {
             try
             {
-                if (chkDistribution.Checked)
+                int mode = cmbDistMode != null ? cmbDistMode.SelectedIndex : 0;
+
+                int[] dist = null;
+                if (mode == 1) dist = VolkHook.RandomDistribution(rng);
+                else if (mode == 2)
                 {
-                    //Install the code cave on demand and write fresh random shares.
-                    if (volkHook == null) volkHook = new VolkHook(PID);
-                    if (!volkHook.Installed) volkHook.Install();
-                    int[] dist = VolkHook.RandomDistribution(rng);
-                    volkHook.SetDistribution(dist);
-                    Console.WriteLine("Distribution: " + string.Join(",", dist));
+                    dist = customDistribution();
+                    int sum = 0; foreach (int v in dist) sum += v;
+                    if (sum == 0) dist = null;   //all-zero weights would break the city; treat as Off
                 }
-                else
+
+                if (dist == null)
                 {
-                    //Keep the city's original distribution: remove our override.
+                    //Off (or empty custom): remove our override, keep the city's own split.
                     if (volkHook != null && volkHook.Installed) volkHook.Uninstall();
+                    return;
                 }
+
+                //Install the code cave on demand and write the chosen weights.
+                if (volkHook == null) volkHook = new VolkHook(PID);
+                if (!volkHook.Installed) volkHook.Install();
+                volkHook.SetDistribution(dist);
+                Console.WriteLine("Distribution(" + (mode == 2 ? "custom" : "random") + "): " + string.Join(",", dist));
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Distribution randomize failed: " + ex.Message);
+                Console.WriteLine("Distribution apply failed: " + ex.Message);
             }
+        }
+
+        //Population tab event handlers (wired in the designer).
+        private void cmbDistMode_SelectedIndexChanged(object sender, EventArgs e) => updateDistEnabled();
+
+        //When a slider moves, cap it so all 8 sliders together never exceed 100.
+        private void trkDist_ValueChanged(object sender, EventArgs e)
+        {
+            if (suppressDistEvents || distTrk == null) return;
+            TrackBar moved = sender as TrackBar;
+            if (moved != null)
+            {
+                int sumOthers = 0;
+                foreach (TrackBar t in distTrk)
+                    if (t != null && t != moved) sumOthers += t.Value;
+                int maxAllowed = DistMaxTotal - sumOthers;
+                if (moved.Value > maxAllowed)
+                {
+                    suppressDistEvents = true;
+                    moved.Value = maxAllowed < 0 ? 0 : maxAllowed;
+                    suppressDistEvents = false;
+                }
+            }
+            updateDistValueLabels();
+            updateDistTotal();
+        }
+
+        //Reflect each slider's current value in its readout label.
+        private void updateDistValueLabels()
+        {
+            if (distTrk == null || distVal == null) return;
+            for (int i = 0; i < distTrk.Length; i++)
+                if (distTrk[i] != null && distVal[i] != null)
+                    distVal[i].Text = distTrk[i].Value.ToString();
+        }
+
+        //Sliders are only editable in Custom mode.
+        private void updateDistEnabled()
+        {
+            if (distTrk == null) return;   //not wired up yet (early designer events)
+            bool custom = cmbDistMode.SelectedIndex == 2;
+            foreach (TrackBar t in distTrk)
+                if (t != null) t.Enabled = custom;
+            updateDistTotal();
+        }
+
+        private void updateDistTotal()
+        {
+            if (distTrk == null || lblDistTotal == null) return;
+            int sum = 0;
+            foreach (TrackBar t in distTrk)
+                if (t != null) sum += t.Value;
+            lblDistTotal.Text = "Total: " + sum + " / " + DistMaxTotal;
+        }
+
+        private int[] customDistribution()
+        {
+            int[] v = new int[8];
+            for (int i = 0; i < 8; i++)
+                v[i] = distTrk[i] != null ? distTrk[i].Value : 0;
+            return v;
         }
 
         //Having a stat over a certain amount (7, I think) crashes the game
@@ -990,7 +1107,7 @@ namespace PC2Randomizer
 
         private static bool IsSettingControl(Control c)
         {
-            return c is ComboBox || c is NumericUpDown || c is CheckBox;
+            return c is ComboBox || c is NumericUpDown || c is CheckBox || c is TrackBar;
         }
 
         private static string GetControlValue(Control c)
@@ -998,6 +1115,7 @@ namespace PC2Randomizer
             if (c is ComboBox cb) return cb.SelectedIndex.ToString(CultureInfo.InvariantCulture);
             if (c is NumericUpDown n) return n.Value.ToString(CultureInfo.InvariantCulture);
             if (c is CheckBox ch) return ch.Checked ? "True" : "False";
+            if (c is TrackBar tb) return tb.Value.ToString(CultureInfo.InvariantCulture);
             return "";
         }
 
@@ -1017,6 +1135,11 @@ namespace PC2Randomizer
             else if (c is CheckBox ch)
             {
                 if (bool.TryParse(value, out bool b)) ch.Checked = b;
+            }
+            else if (c is TrackBar tb)
+            {
+                if (int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int iv))
+                    tb.Value = iv < tb.Minimum ? tb.Minimum : (iv > tb.Maximum ? tb.Maximum : iv);
             }
         }
 
@@ -1068,10 +1191,21 @@ namespace PC2Randomizer
             }
 
             //Apply by control Name; ignore unknown keys and leave controls without a
-            //key at their current value.
-            foreach (Control c in SettingControls())
-                if (map.TryGetValue(c.Name, out string value))
-                    SetControlValue(c, value);
+            //key at their current value. Suppress the slider sum-cap while loading so a
+            //saved distribution isn't clamped as each slider is set in turn.
+            suppressDistEvents = true;
+            try
+            {
+                foreach (Control c in SettingControls())
+                    if (map.TryGetValue(c.Name, out string value))
+                        SetControlValue(c, value);
+            }
+            finally
+            {
+                suppressDistEvents = false;
+            }
+            updateDistValueLabels();
+            updateDistEnabled();
         }
 
         private void btnLoad_Click(object sender, EventArgs e)

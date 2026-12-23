@@ -132,7 +132,6 @@
             this.chkDifficulty = new System.Windows.Forms.CheckBox();
             this.chkTimelimit = new System.Windows.Forms.CheckBox();
             this.chkPopulation = new System.Windows.Forms.CheckBox();
-            this.chkDistribution = new System.Windows.Forms.CheckBox();
             this.cmbGoal1 = new System.Windows.Forms.ComboBox();
             this.nmrcEinkaeuferSelf = new System.Windows.Forms.NumericUpDown();
             this.nmrcGangsterSelf = new System.Windows.Forms.NumericUpDown();
@@ -236,6 +235,34 @@
             this.cmbGoal2 = new System.Windows.Forms.ComboBox();
             this.tbp = new System.Windows.Forms.TabPage();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
+            this.tbpPopulation = new System.Windows.Forms.TabPage();
+            this.lblDistMode = new System.Windows.Forms.Label();
+            this.cmbDistMode = new System.Windows.Forms.ComboBox();
+            this.lblDistTotal = new System.Windows.Forms.Label();
+            this.lblDist0 = new System.Windows.Forms.Label();
+            this.trkDist0 = new System.Windows.Forms.TrackBar();
+            this.lblDistVal0 = new System.Windows.Forms.Label();
+            this.lblDist1 = new System.Windows.Forms.Label();
+            this.trkDist1 = new System.Windows.Forms.TrackBar();
+            this.lblDistVal1 = new System.Windows.Forms.Label();
+            this.lblDist2 = new System.Windows.Forms.Label();
+            this.trkDist2 = new System.Windows.Forms.TrackBar();
+            this.lblDistVal2 = new System.Windows.Forms.Label();
+            this.lblDist3 = new System.Windows.Forms.Label();
+            this.trkDist3 = new System.Windows.Forms.TrackBar();
+            this.lblDistVal3 = new System.Windows.Forms.Label();
+            this.lblDist4 = new System.Windows.Forms.Label();
+            this.trkDist4 = new System.Windows.Forms.TrackBar();
+            this.lblDistVal4 = new System.Windows.Forms.Label();
+            this.lblDist5 = new System.Windows.Forms.Label();
+            this.trkDist5 = new System.Windows.Forms.TrackBar();
+            this.lblDistVal5 = new System.Windows.Forms.Label();
+            this.lblDist6 = new System.Windows.Forms.Label();
+            this.trkDist6 = new System.Windows.Forms.TrackBar();
+            this.lblDistVal6 = new System.Windows.Forms.Label();
+            this.lblDist7 = new System.Windows.Forms.Label();
+            this.trkDist7 = new System.Windows.Forms.TrackBar();
+            this.lblDistVal7 = new System.Windows.Forms.Label();
             this.tbpPlayer = new System.Windows.Forms.TabPage();
             this.groupBox2 = new System.Windows.Forms.GroupBox();
             this.tbpEnemy1 = new System.Windows.Forms.TabPage();
@@ -317,6 +344,15 @@
             this.tbpGame.SuspendLayout();
             this.tbp.SuspendLayout();
             this.groupBox1.SuspendLayout();
+            this.tbpPopulation.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.trkDist0)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.trkDist1)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.trkDist2)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.trkDist3)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.trkDist4)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.trkDist5)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.trkDist6)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.trkDist7)).BeginInit();
             this.tbpPlayer.SuspendLayout();
             this.groupBox2.SuspendLayout();
             this.tbpEnemy1.SuspendLayout();
@@ -387,6 +423,7 @@
             // 
             // lblInfo
             // 
+            this.lblInfo.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.lblInfo.Location = new System.Drawing.Point(9, 270);
             this.lblInfo.Name = "lblInfo";
             this.lblInfo.Size = new System.Drawing.Size(316, 31);
@@ -1555,24 +1592,9 @@
             this.chkPopulation.Size = new System.Drawing.Size(15, 14);
             this.chkPopulation.TabIndex = 2;
             this.chkPopulation.UseVisualStyleBackColor = true;
-            //
-            // chkDistribution
-            //
-            this.chkDistribution.AutoSize = true;
-            this.chkDistribution.Checked = true;
-            this.chkDistribution.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.chkDistribution.Location = new System.Drawing.Point(12, 150);
-            this.chkDistribution.Name = "chkDistribution";
-            this.chkDistribution.Size = new System.Drawing.Size(197, 17);
-            this.chkDistribution.TabIndex = 50;
-            this.chkDistribution.Text = "Randomize population distribution";
-            this.tltpMain.SetToolTip(this.chkDistribution, "Checked: randomize the 8 population groups (Kids, Teens, Students, Workers, Clerks" +
-        ", Rich, Seniors, Tourists) each new game.\r\nUnchecked: keep each city\'s original d" +
-        "istribution.");
-            this.chkDistribution.UseVisualStyleBackColor = true;
-            //
+            // 
             // cmbGoal1
-            //
+            // 
             this.cmbGoal1.Cursor = System.Windows.Forms.Cursors.Default;
             this.cmbGoal1.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbGoal1.FormattingEnabled = true;
@@ -2263,6 +2285,7 @@
             // 
             // btnConnect
             // 
+            this.btnConnect.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btnConnect.Location = new System.Drawing.Point(360, 13);
             this.btnConnect.Name = "btnConnect";
             this.btnConnect.Size = new System.Drawing.Size(75, 23);
@@ -2903,8 +2926,12 @@
             // 
             // tabControl
             // 
+            this.tabControl.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.tabControl.Controls.Add(this.tbpGame);
             this.tabControl.Controls.Add(this.tbp);
+            this.tabControl.Controls.Add(this.tbpPopulation);
             this.tabControl.Controls.Add(this.tbpPlayer);
             this.tabControl.Controls.Add(this.tbpEnemy1);
             this.tabControl.Controls.Add(this.tbpEnemy2);
@@ -3070,7 +3097,6 @@
             this.tbp.Controls.Add(this.nmrcPopulation);
             this.tbp.Controls.Add(this.lblPopulation);
             this.tbp.Controls.Add(this.chkPopulation);
-            this.tbp.Controls.Add(this.chkDistribution);
             this.tbp.Controls.Add(this.cmbCity);
             this.tbp.Controls.Add(this.lblCity);
             this.tbp.Location = new System.Drawing.Point(4, 22);
@@ -3106,6 +3132,323 @@
             this.groupBox1.Size = new System.Drawing.Size(307, 110);
             this.groupBox1.TabIndex = 189;
             this.groupBox1.TabStop = false;
+            // 
+            // tbpPopulation
+            // 
+            this.tbpPopulation.Controls.Add(this.lblDistMode);
+            this.tbpPopulation.Controls.Add(this.cmbDistMode);
+            this.tbpPopulation.Controls.Add(this.lblDistTotal);
+            this.tbpPopulation.Controls.Add(this.lblDist0);
+            this.tbpPopulation.Controls.Add(this.trkDist0);
+            this.tbpPopulation.Controls.Add(this.lblDistVal0);
+            this.tbpPopulation.Controls.Add(this.lblDist1);
+            this.tbpPopulation.Controls.Add(this.trkDist1);
+            this.tbpPopulation.Controls.Add(this.lblDistVal1);
+            this.tbpPopulation.Controls.Add(this.lblDist2);
+            this.tbpPopulation.Controls.Add(this.trkDist2);
+            this.tbpPopulation.Controls.Add(this.lblDistVal2);
+            this.tbpPopulation.Controls.Add(this.lblDist3);
+            this.tbpPopulation.Controls.Add(this.trkDist3);
+            this.tbpPopulation.Controls.Add(this.lblDistVal3);
+            this.tbpPopulation.Controls.Add(this.lblDist4);
+            this.tbpPopulation.Controls.Add(this.trkDist4);
+            this.tbpPopulation.Controls.Add(this.lblDistVal4);
+            this.tbpPopulation.Controls.Add(this.lblDist5);
+            this.tbpPopulation.Controls.Add(this.trkDist5);
+            this.tbpPopulation.Controls.Add(this.lblDistVal5);
+            this.tbpPopulation.Controls.Add(this.lblDist6);
+            this.tbpPopulation.Controls.Add(this.trkDist6);
+            this.tbpPopulation.Controls.Add(this.lblDistVal6);
+            this.tbpPopulation.Controls.Add(this.lblDist7);
+            this.tbpPopulation.Controls.Add(this.trkDist7);
+            this.tbpPopulation.Controls.Add(this.lblDistVal7);
+            this.tbpPopulation.Location = new System.Drawing.Point(4, 22);
+            this.tbpPopulation.Name = "tbpPopulation";
+            this.tbpPopulation.Padding = new System.Windows.Forms.Padding(3);
+            this.tbpPopulation.Size = new System.Drawing.Size(419, 183);
+            this.tbpPopulation.TabIndex = 8;
+            this.tbpPopulation.Text = "Population";
+            this.tbpPopulation.UseVisualStyleBackColor = true;
+            // 
+            // lblDistMode
+            // 
+            this.lblDistMode.AutoSize = true;
+            this.lblDistMode.Location = new System.Drawing.Point(12, 14);
+            this.lblDistMode.Name = "lblDistMode";
+            this.lblDistMode.Size = new System.Drawing.Size(37, 13);
+            this.lblDistMode.TabIndex = 0;
+            this.lblDistMode.Text = "Mode:";
+            // 
+            // cmbDistMode
+            // 
+            this.cmbDistMode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbDistMode.FormattingEnabled = true;
+            this.cmbDistMode.Items.AddRange(new object[] {
+            "Off (keep original)",
+            "Random",
+            "Custom"});
+            this.cmbDistMode.Location = new System.Drawing.Point(56, 10);
+            this.cmbDistMode.Name = "cmbDistMode";
+            this.cmbDistMode.Size = new System.Drawing.Size(140, 21);
+            this.cmbDistMode.TabIndex = 1;
+            this.cmbDistMode.SelectedIndexChanged += new System.EventHandler(this.cmbDistMode_SelectedIndexChanged);
+            // 
+            // lblDistTotal
+            // 
+            this.lblDistTotal.AutoSize = true;
+            this.lblDistTotal.Location = new System.Drawing.Point(230, 14);
+            this.lblDistTotal.Name = "lblDistTotal";
+            this.lblDistTotal.Size = new System.Drawing.Size(34, 13);
+            this.lblDistTotal.TabIndex = 2;
+            this.lblDistTotal.Text = "Total:";
+            // 
+            // lblDist0
+            // 
+            this.lblDist0.AutoSize = true;
+            this.lblDist0.Location = new System.Drawing.Point(12, 46);
+            this.lblDist0.Name = "lblDist0";
+            this.lblDist0.Size = new System.Drawing.Size(27, 13);
+            this.lblDist0.TabIndex = 3;
+            this.lblDist0.Text = "Kids";
+            // 
+            // trkDist0
+            // 
+            this.trkDist0.AutoSize = false;
+            this.trkDist0.Location = new System.Drawing.Point(72, 40);
+            this.trkDist0.Maximum = 100;
+            this.trkDist0.Minimum = 1;
+            this.trkDist0.Name = "trkDist0";
+            this.trkDist0.Size = new System.Drawing.Size(180, 25);
+            this.trkDist0.TabIndex = 4;
+            this.trkDist0.TickStyle = System.Windows.Forms.TickStyle.None;
+            this.trkDist0.Value = 13;
+            this.trkDist0.ValueChanged += new System.EventHandler(this.trkDist_ValueChanged);
+            // 
+            // lblDistVal0
+            // 
+            this.lblDistVal0.AutoSize = true;
+            this.lblDistVal0.Location = new System.Drawing.Point(260, 46);
+            this.lblDistVal0.Name = "lblDistVal0";
+            this.lblDistVal0.Size = new System.Drawing.Size(19, 13);
+            this.lblDistVal0.TabIndex = 5;
+            this.lblDistVal0.Text = "13";
+            // 
+            // lblDist1
+            // 
+            this.lblDist1.AutoSize = true;
+            this.lblDist1.Location = new System.Drawing.Point(12, 74);
+            this.lblDist1.Name = "lblDist1";
+            this.lblDist1.Size = new System.Drawing.Size(37, 13);
+            this.lblDist1.TabIndex = 6;
+            this.lblDist1.Text = "Teens";
+            // 
+            // trkDist1
+            // 
+            this.trkDist1.AutoSize = false;
+            this.trkDist1.Location = new System.Drawing.Point(72, 68);
+            this.trkDist1.Maximum = 100;
+            this.trkDist1.Minimum = 1;
+            this.trkDist1.Name = "trkDist1";
+            this.trkDist1.Size = new System.Drawing.Size(180, 25);
+            this.trkDist1.TabIndex = 7;
+            this.trkDist1.TickStyle = System.Windows.Forms.TickStyle.None;
+            this.trkDist1.Value = 12;
+            this.trkDist1.ValueChanged += new System.EventHandler(this.trkDist_ValueChanged);
+            // 
+            // lblDistVal1
+            // 
+            this.lblDistVal1.AutoSize = true;
+            this.lblDistVal1.Location = new System.Drawing.Point(260, 74);
+            this.lblDistVal1.Name = "lblDistVal1";
+            this.lblDistVal1.Size = new System.Drawing.Size(19, 13);
+            this.lblDistVal1.TabIndex = 8;
+            this.lblDistVal1.Text = "12";
+            // 
+            // lblDist2
+            // 
+            this.lblDist2.AutoSize = true;
+            this.lblDist2.Location = new System.Drawing.Point(12, 102);
+            this.lblDist2.Name = "lblDist2";
+            this.lblDist2.Size = new System.Drawing.Size(49, 13);
+            this.lblDist2.TabIndex = 9;
+            this.lblDist2.Text = "Students";
+            // 
+            // trkDist2
+            // 
+            this.trkDist2.AutoSize = false;
+            this.trkDist2.Location = new System.Drawing.Point(72, 96);
+            this.trkDist2.Maximum = 100;
+            this.trkDist2.Minimum = 1;
+            this.trkDist2.Name = "trkDist2";
+            this.trkDist2.Size = new System.Drawing.Size(180, 25);
+            this.trkDist2.TabIndex = 10;
+            this.trkDist2.TickStyle = System.Windows.Forms.TickStyle.None;
+            this.trkDist2.Value = 13;
+            this.trkDist2.ValueChanged += new System.EventHandler(this.trkDist_ValueChanged);
+            // 
+            // lblDistVal2
+            // 
+            this.lblDistVal2.AutoSize = true;
+            this.lblDistVal2.Location = new System.Drawing.Point(260, 102);
+            this.lblDistVal2.Name = "lblDistVal2";
+            this.lblDistVal2.Size = new System.Drawing.Size(19, 13);
+            this.lblDistVal2.TabIndex = 11;
+            this.lblDistVal2.Text = "13";
+            // 
+            // lblDist3
+            // 
+            this.lblDist3.AutoSize = true;
+            this.lblDist3.Location = new System.Drawing.Point(12, 130);
+            this.lblDist3.Name = "lblDist3";
+            this.lblDist3.Size = new System.Drawing.Size(47, 13);
+            this.lblDist3.TabIndex = 12;
+            this.lblDist3.Text = "Workers";
+            // 
+            // trkDist3
+            // 
+            this.trkDist3.AutoSize = false;
+            this.trkDist3.Location = new System.Drawing.Point(72, 124);
+            this.trkDist3.Maximum = 100;
+            this.trkDist3.Minimum = 1;
+            this.trkDist3.Name = "trkDist3";
+            this.trkDist3.Size = new System.Drawing.Size(180, 25);
+            this.trkDist3.TabIndex = 13;
+            this.trkDist3.TickStyle = System.Windows.Forms.TickStyle.None;
+            this.trkDist3.Value = 12;
+            this.trkDist3.ValueChanged += new System.EventHandler(this.trkDist_ValueChanged);
+            // 
+            // lblDistVal3
+            // 
+            this.lblDistVal3.AutoSize = true;
+            this.lblDistVal3.Location = new System.Drawing.Point(260, 130);
+            this.lblDistVal3.Name = "lblDistVal3";
+            this.lblDistVal3.Size = new System.Drawing.Size(19, 13);
+            this.lblDistVal3.TabIndex = 14;
+            this.lblDistVal3.Text = "12";
+            // 
+            // lblDist4
+            // 
+            this.lblDist4.AutoSize = true;
+            this.lblDist4.Location = new System.Drawing.Point(12, 158);
+            this.lblDist4.Name = "lblDist4";
+            this.lblDist4.Size = new System.Drawing.Size(36, 13);
+            this.lblDist4.TabIndex = 15;
+            this.lblDist4.Text = "Clerks";
+            // 
+            // trkDist4
+            // 
+            this.trkDist4.AutoSize = false;
+            this.trkDist4.Location = new System.Drawing.Point(72, 152);
+            this.trkDist4.Maximum = 100;
+            this.trkDist4.Minimum = 1;
+            this.trkDist4.Name = "trkDist4";
+            this.trkDist4.Size = new System.Drawing.Size(180, 25);
+            this.trkDist4.TabIndex = 16;
+            this.trkDist4.TickStyle = System.Windows.Forms.TickStyle.None;
+            this.trkDist4.Value = 13;
+            this.trkDist4.ValueChanged += new System.EventHandler(this.trkDist_ValueChanged);
+            // 
+            // lblDistVal4
+            // 
+            this.lblDistVal4.AutoSize = true;
+            this.lblDistVal4.Location = new System.Drawing.Point(260, 158);
+            this.lblDistVal4.Name = "lblDistVal4";
+            this.lblDistVal4.Size = new System.Drawing.Size(19, 13);
+            this.lblDistVal4.TabIndex = 17;
+            this.lblDistVal4.Text = "13";
+            // 
+            // lblDist5
+            // 
+            this.lblDist5.AutoSize = true;
+            this.lblDist5.Location = new System.Drawing.Point(12, 186);
+            this.lblDist5.Name = "lblDist5";
+            this.lblDist5.Size = new System.Drawing.Size(29, 13);
+            this.lblDist5.TabIndex = 18;
+            this.lblDist5.Text = "Rich";
+            // 
+            // trkDist5
+            // 
+            this.trkDist5.AutoSize = false;
+            this.trkDist5.Location = new System.Drawing.Point(72, 180);
+            this.trkDist5.Maximum = 100;
+            this.trkDist5.Minimum = 1;
+            this.trkDist5.Name = "trkDist5";
+            this.trkDist5.Size = new System.Drawing.Size(180, 25);
+            this.trkDist5.TabIndex = 19;
+            this.trkDist5.TickStyle = System.Windows.Forms.TickStyle.None;
+            this.trkDist5.Value = 12;
+            this.trkDist5.ValueChanged += new System.EventHandler(this.trkDist_ValueChanged);
+            // 
+            // lblDistVal5
+            // 
+            this.lblDistVal5.AutoSize = true;
+            this.lblDistVal5.Location = new System.Drawing.Point(260, 186);
+            this.lblDistVal5.Name = "lblDistVal5";
+            this.lblDistVal5.Size = new System.Drawing.Size(19, 13);
+            this.lblDistVal5.TabIndex = 20;
+            this.lblDistVal5.Text = "12";
+            // 
+            // lblDist6
+            // 
+            this.lblDist6.AutoSize = true;
+            this.lblDist6.Location = new System.Drawing.Point(12, 214);
+            this.lblDist6.Name = "lblDist6";
+            this.lblDist6.Size = new System.Drawing.Size(42, 13);
+            this.lblDist6.TabIndex = 21;
+            this.lblDist6.Text = "Seniors";
+            // 
+            // trkDist6
+            // 
+            this.trkDist6.AutoSize = false;
+            this.trkDist6.Location = new System.Drawing.Point(72, 208);
+            this.trkDist6.Maximum = 100;
+            this.trkDist6.Minimum = 1;
+            this.trkDist6.Name = "trkDist6";
+            this.trkDist6.Size = new System.Drawing.Size(180, 25);
+            this.trkDist6.TabIndex = 22;
+            this.trkDist6.TickStyle = System.Windows.Forms.TickStyle.None;
+            this.trkDist6.Value = 13;
+            this.trkDist6.ValueChanged += new System.EventHandler(this.trkDist_ValueChanged);
+            // 
+            // lblDistVal6
+            // 
+            this.lblDistVal6.AutoSize = true;
+            this.lblDistVal6.Location = new System.Drawing.Point(260, 214);
+            this.lblDistVal6.Name = "lblDistVal6";
+            this.lblDistVal6.Size = new System.Drawing.Size(19, 13);
+            this.lblDistVal6.TabIndex = 23;
+            this.lblDistVal6.Text = "13";
+            // 
+            // lblDist7
+            // 
+            this.lblDist7.AutoSize = true;
+            this.lblDist7.Location = new System.Drawing.Point(12, 242);
+            this.lblDist7.Name = "lblDist7";
+            this.lblDist7.Size = new System.Drawing.Size(44, 13);
+            this.lblDist7.TabIndex = 24;
+            this.lblDist7.Text = "Tourists";
+            // 
+            // trkDist7
+            // 
+            this.trkDist7.AutoSize = false;
+            this.trkDist7.Location = new System.Drawing.Point(72, 236);
+            this.trkDist7.Maximum = 100;
+            this.trkDist7.Minimum = 1;
+            this.trkDist7.Name = "trkDist7";
+            this.trkDist7.Size = new System.Drawing.Size(180, 25);
+            this.trkDist7.TabIndex = 25;
+            this.trkDist7.TickStyle = System.Windows.Forms.TickStyle.None;
+            this.trkDist7.Value = 12;
+            this.trkDist7.ValueChanged += new System.EventHandler(this.trkDist_ValueChanged);
+            // 
+            // lblDistVal7
+            // 
+            this.lblDistVal7.AutoSize = true;
+            this.lblDistVal7.Location = new System.Drawing.Point(260, 242);
+            this.lblDistVal7.Name = "lblDistVal7";
+            this.lblDistVal7.Size = new System.Drawing.Size(19, 13);
+            this.lblDistVal7.TabIndex = 26;
+            this.lblDistVal7.Text = "12";
             // 
             // tbpPlayer
             // 
@@ -3446,6 +3789,7 @@
             // 
             // btnExit
             // 
+            this.btnExit.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.btnExit.Location = new System.Drawing.Point(364, 267);
             this.btnExit.Name = "btnExit";
             this.btnExit.Size = new System.Drawing.Size(75, 23);
@@ -3470,7 +3814,6 @@
             this.Controls.Add(this.tabControl);
             this.Controls.Add(this.btnConnect);
             this.Controls.Add(this.lblInfo);
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.KeyPreview = true;
             this.Name = "frmMain";
@@ -3539,6 +3882,16 @@
             this.tbp.PerformLayout();
             this.groupBox1.ResumeLayout(false);
             this.groupBox1.PerformLayout();
+            this.tbpPopulation.ResumeLayout(false);
+            this.tbpPopulation.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.trkDist0)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.trkDist1)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.trkDist2)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.trkDist3)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.trkDist4)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.trkDist5)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.trkDist6)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.trkDist7)).EndInit();
             this.tbpPlayer.ResumeLayout(false);
             this.tbpPlayer.PerformLayout();
             this.groupBox2.ResumeLayout(false);
@@ -3623,7 +3976,34 @@
         private System.Windows.Forms.CheckBox chkDifficulty;
         private System.Windows.Forms.CheckBox chkTimelimit;
         private System.Windows.Forms.CheckBox chkPopulation;
-        private System.Windows.Forms.CheckBox chkDistribution;
+        private System.Windows.Forms.TabPage tbpPopulation;
+        private System.Windows.Forms.Label lblDistMode;
+        private System.Windows.Forms.ComboBox cmbDistMode;
+        private System.Windows.Forms.Label lblDistTotal;
+        private System.Windows.Forms.Label lblDist0;
+        private System.Windows.Forms.Label lblDist1;
+        private System.Windows.Forms.Label lblDist2;
+        private System.Windows.Forms.Label lblDist3;
+        private System.Windows.Forms.Label lblDist4;
+        private System.Windows.Forms.Label lblDist5;
+        private System.Windows.Forms.Label lblDist6;
+        private System.Windows.Forms.Label lblDist7;
+        private System.Windows.Forms.TrackBar trkDist0;
+        private System.Windows.Forms.TrackBar trkDist1;
+        private System.Windows.Forms.TrackBar trkDist2;
+        private System.Windows.Forms.TrackBar trkDist3;
+        private System.Windows.Forms.TrackBar trkDist4;
+        private System.Windows.Forms.TrackBar trkDist5;
+        private System.Windows.Forms.TrackBar trkDist6;
+        private System.Windows.Forms.TrackBar trkDist7;
+        private System.Windows.Forms.Label lblDistVal0;
+        private System.Windows.Forms.Label lblDistVal1;
+        private System.Windows.Forms.Label lblDistVal2;
+        private System.Windows.Forms.Label lblDistVal3;
+        private System.Windows.Forms.Label lblDistVal4;
+        private System.Windows.Forms.Label lblDistVal5;
+        private System.Windows.Forms.Label lblDistVal6;
+        private System.Windows.Forms.Label lblDistVal7;
         private System.Windows.Forms.ComboBox cmbGoal1;
         private System.Windows.Forms.NumericUpDown nmrcEinkaeuferSelf;
         private System.Windows.Forms.Label lblEinkaeuferSelf;
